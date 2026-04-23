@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atif Mian Zubair Solar & Electronics</title>
+<link rel="icon" href="LOGO.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan:   #00E5FF;
+    --gold:   #FFB300;
+    --red:    #FF2200;
+    --navy:   #050A1A;
+    --glass:  rgba(0,229,255,0.06);
+    --border: rgba(0,229,255,0.18);
+    --text:   #E8F4FF;
+    --muted:  rgba(232,244,255,0.55);
+  }
+
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+  html { scroll-behavior:smooth; }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ─── Custom cursor ─── */
+  #cursor {
+    position: fixed; width:18px; height:18px;
+    border:2px solid var(--cyan); border-radius:50%;
+    pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%);
+    transition: transform .12s ease, background .2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-dot {
+    position:fixed; width:5px; height:5px;
+    background:var(--cyan); border-radius:50%;
+    pointer-events:none; z-index:9999;
+    transform:translate(-50%,-50%);
+  }
+
+  /* ─── Background canvas ─── */
+  #bg-canvas {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+  }
+
+  /* ─── Noise overlay ─── */
+  body::after {
+    content:''; position:fixed; inset:0; z-index:1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events:none; opacity:.4;
+  }
+
+  /* ─── All content above bg ─── */
+  header, main, footer, .whatsapp-fab { position:relative; z-index:2; }
+
+  /* ═══════════════════ HEADER ═══════════════════ */
+  header {
+    position:fixed; top:0; left:0; right:0; z-index:100;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:14px 40px;
+    background: rgba(5,10,26,0.7);
+    backdrop-filter: blur(28px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo-wrap {
+    display:flex; align-items:center; gap:14px;
+  }
+
+  .logo-circle {
+    width:56px; height:56px;
+    aspect-ratio:1/1; border-radius:50%;
+    object-fit:cover;
+    border:2px solid var(--cyan);
+    box-shadow: 0 0 18px rgba(0,229,255,.55), 0 0 40px rgba(0,229,255,.2);
+    animation: logoGlow 3s ease-in-out infinite alternate;
+  }
+
+  @keyframes logoGlow {
+    from { box-shadow: 0 0 18px rgba(0,229,255,.55), 0 0 40px rgba(0,229,255,.2); }
+    to   { box-shadow: 0 0 28px rgba(0,229,255,.9), 0 0 70px rgba(255,179,0,.3); }
+  }
+
+  .brand-name {
+    font-size: 1.3rem; font-weight:700; line-height:1.1;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    letter-spacing:.04em;
+  }
+  .brand-sub { font-size:.72rem; color:var(--muted); font-family:'Space Mono',monospace; letter-spacing:.1em; }
+
+  nav { display:flex; gap:28px; align-items:center; }
+  nav a {
+    font-size:.85rem; color:var(--muted); text-decoration:none;
+    letter-spacing:.06em; text-transform:uppercase;
+    transition:color .2s;
+  }
+  nav a:hover { color:var(--cyan); }
+
+  .nav-cta {
+    padding:8px 22px; border-radius:6px;
+    background: transparent;
+    border:1.5px solid var(--cyan);
+    color:var(--cyan) !important;
+    font-weight:600;
+    transition: background .2s, box-shadow .2s !important;
+  }
+  .nav-cta:hover {
+    background: rgba(0,229,255,.12) !important;
+    box-shadow: 0 0 20px rgba(0,229,255,.3) !important;
+  }
+
+  /* hamburger */
+  .hamburger { display:none; flex-direction:column; gap:5px; cursor:pointer; }
+  .hamburger span { display:block; width:24px; height:2px; background:var(--cyan); border-radius:2px; }
+
+  .mobile-nav {
+    display:none; flex-direction:column; gap:16px; padding:20px 40px;
+    background: rgba(5,10,26,0.95); backdrop-filter:blur(20px);
+    border-bottom:1px solid var(--border);
+  }
+  .mobile-nav.open { display:flex; }
+  .mobile-nav a { font-size:1rem; color:var(--muted); text-decoration:none; padding:6px 0; border-bottom:1px solid var(--border); }
+  .mobile-nav a:hover { color:var(--cyan); }
+
+  /* ═══════════════════ HERO ═══════════════════ */
+  .hero {
+    min-height:100vh;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    text-align:center;
+    padding:120px 24px 80px;
+    position:relative; overflow:hidden;
+  }
+
+  .hero-eyebrow {
+    font-family:'Space Mono',monospace;
+    font-size:.75rem; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--cyan); margin-bottom:20px;
+    opacity:0; transform:translateY(20px);
+  }
+
+  .hero-title {
+    font-size: clamp(2.8rem, 8vw, 7rem);
+    font-weight:900; line-height:1;
+    background: linear-gradient(135deg, #ffffff 0%, var(--cyan) 40%, var(--gold) 100%);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:8px;
+    opacity:0; transform:translateY(30px);
+  }
+
+  .hero-subtitle {
+    font-size:clamp(1rem, 2.5vw, 1.6rem);
+    color:var(--muted); font-weight:300;
+    margin-bottom:36px;
+    opacity:0; transform:translateY(20px);
+    max-width:680px;
+  }
+
+  .hero-logo-big {
+    width:min(260px, 60vw); height:min(260px, 60vw);
+    aspect-ratio:1/1; border-radius:50%; object-fit:cover;
+    border:3px solid transparent;
+    background: linear-gradient(var(--navy),var(--navy)) padding-box,
+                linear-gradient(135deg, var(--cyan), var(--gold), var(--cyan)) border-box;
+    box-shadow: 0 0 60px rgba(0,229,255,.4), 0 0 120px rgba(255,179,0,.15);
+    margin-bottom:48px;
+    opacity:0; transform:scale(0.85);
+    animation: heroSpin 18s linear infinite;
+  }
+
+  @keyframes heroSpin {
+    from { filter: hue-rotate(0deg) drop-shadow(0 0 30px rgba(0,229,255,.5)); }
+    to   { filter: hue-rotate(20deg) drop-shadow(0 0 50px rgba(255,179,0,.4)); }
+  }
+
+  /* ─── Initialize Button ─── */
+  .init-btn {
+    display:inline-flex; align-items:center; gap:12px;
+    background: var(--red);
+    color:#fff; font-family:'Outfit',sans-serif;
+    font-size:1.1rem; font-weight:700;
+    letter-spacing:.12em; text-transform:uppercase;
+    padding:18px 52px; border-radius:8px;
+    border:none; cursor:pointer; text-decoration:none;
+    box-shadow: 0 0 0 0 rgba(255,34,0,.6);
+    animation: pulse 2.2s ease-in-out infinite;
+    transition: transform .15s, box-shadow .15s;
+    opacity:0; transform:translateY(20px);
+  }
+  .init-btn:hover {
+    transform:scale(1.04) translateY(-2px);
+    box-shadow: 0 8px 40px rgba(255,34,0,.6);
+    animation:none;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255,34,0,.7); }
+    60%  { box-shadow: 0 0 0 18px rgba(255,34,0,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,34,0,0); }
+  }
+
+  .badge-row {
+    display:flex; flex-wrap:wrap; gap:12px; justify-content:center;
+    margin-top:48px;
+    opacity:0; transform:translateY(20px);
+  }
+  .badge {
+    padding:6px 18px; border-radius:100px;
+    border:1px solid var(--border);
+    background:var(--glass); backdrop-filter:blur(10px);
+    font-size:.75rem; letter-spacing:.08em; color:var(--muted);
+    font-family:'Space Mono',monospace;
+  }
+  .badge.hot { border-color:rgba(255,179,0,.4); color:var(--gold); }
+
+  /* ═══════════════════ SECTIONS ═══════════════════ */
+  section {
+    padding:100px 0;
+    position:relative;
+  }
+
+  .section-inner {
+    max-width:1180px; margin:0 auto; padding:0 40px;
+  }
+
+  .section-label {
+    font-family:'Space Mono',monospace;
+    font-size:.7rem; letter-spacing:.25em; text-transform:uppercase;
+    color:var(--cyan); margin-bottom:12px;
+  }
+
+  .section-heading {
+    font-size:clamp(2rem,5vw,3.6rem); font-weight:800;
+    line-height:1.1; margin-bottom:16px;
+    background: linear-gradient(120deg,#fff 30%,var(--cyan));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+
+  .section-desc {
+    color:var(--muted); max-width:580px; line-height:1.7; font-size:1.05rem;
+    margin-bottom:64px;
+  }
+
+  /* ─── Divider line ─── */
+  .glow-line {
+    height:1px;
+    background:linear-gradient(90deg, transparent, var(--cyan), var(--gold), transparent);
+    opacity:.35; margin:0;
+  }
+
+  /* ═══════════════════ SERVICES GRID ═══════════════════ */
+  .services-grid {
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px,1fr));
+    gap:24px;
+  }
+
+  .service-card {
+    background: var(--glass);
+    border:1px solid var(--border);
+    backdrop-filter:blur(20px);
+    border-radius:16px;
+    padding:32px;
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+    position:relative; overflow:hidden;
+  }
+
+  .service-card::before {
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(circle at 0% 0%, rgba(0,229,255,.08) 0%, transparent 60%);
+    pointer-events:none;
+  }
+
+  .service-card:hover {
+    transform:translateY(-6px);
+    box-shadow:0 20px 60px rgba(0,229,255,.12);
+    border-color:rgba(0,229,255,.5);
+  }
+
+  .card-icon {
+    font-size:2.2rem; margin-bottom:16px;
+    display:block;
+  }
+
+  .card-title {
+    font-size:1.15rem; font-weight:700; margin-bottom:8px;
+    color:#fff;
+  }
+
+  .card-desc {
+    font-size:.9rem; color:var(--muted); line-height:1.65;
+  }
+
+  .card-tag {
+    display:inline-block; margin-top:14px;
+    padding:3px 12px; border-radius:100px;
+    font-size:.7rem; font-family:'Space Mono',monospace; letter-spacing:.08em;
+    background:rgba(0,229,255,.1); border:1px solid rgba(0,229,255,.25); color:var(--cyan);
+  }
+
+  /* ═══════════════════ SPOTLIGHT / STATS ═══════════════════ */
+  .spotlight-grid {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:2px;
+    border:1px solid var(--border);
+    border-radius:20px; overflow:hidden;
+  }
+
+  .spotlight-cell {
+    padding:48px 40px;
+    background:var(--glass); backdrop-filter:blur(20px);
+    position:relative; overflow:hidden;
+  }
+  .spotlight-cell:nth-child(odd) {
+    border-right:1px solid var(--border);
+  }
+  .spotlight-cell:nth-child(1),
+  .spotlight-cell:nth-child(2) {
+    border-bottom:1px solid var(--border);
+  }
+
+  .spotlight-cell::after {
+    content:''; position:absolute; inset:0;
+    background:radial-gradient(circle at 80% 20%, rgba(255,179,0,.06), transparent 65%);
+  }
+
+  .stat-number {
+    font-size:clamp(2.5rem,6vw,4.5rem); font-weight:900; line-height:1;
+    background:linear-gradient(135deg,var(--cyan),var(--gold));
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    margin-bottom:8px;
+  }
+
+  .stat-label {
+    font-size:.9rem; color:var(--muted); line-height:1.5;
+  }
+
+  /* ═══════════════════ CONTACT ═══════════════════ */
+  .contact-grid {
+    display:grid; grid-template-columns:1fr 1fr; gap:40px;
+  }
+
+  .contact-card {
+    background:var(--glass); border:1px solid var(--border);
+    border-radius:16px; padding:36px;
+    backdrop-filter:blur(20px);
+  }
+
+  .contact-card h3 {
+    font-size:1.3rem; font-weight:700; margin-bottom:24px;
+    color:#fff;
+  }
+
+  .contact-item {
+    display:flex; align-items:center; gap:14px;
+    margin-bottom:18px;
+  }
+
+  .contact-icon {
+    width:42px; height:42px; border-radius:10px;
+    background:rgba(0,229,255,.1); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.1rem; flex-shrink:0;
+  }
+
+  .contact-info strong {
+    display:block; font-size:.85rem; color:var(--muted);
+    margin-bottom:2px; text-transform:uppercase; letter-spacing:.06em; font-size:.72rem;
+    font-family:'Space Mono',monospace;
+  }
+
+  .contact-info a, .contact-info span {
+    color:#fff; text-decoration:none; font-size:.95rem;
+    transition:color .2s;
+  }
+  .contact-info a:hover { color:var(--cyan); }
+
+  .map-placeholder {
+    border-radius:14px; overflow:hidden;
+    background:rgba(0,229,255,.04); border:1px solid var(--border);
+    height:280px; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; gap:10px;
+    color:var(--muted);
+  }
+  .map-placeholder span { font-size:2.5rem; }
+  .map-placeholder p { font-size:.85rem; text-align:center; max-width:200px; }
+  .map-placeholder a {
+    color:var(--cyan); font-size:.85rem;
+    text-decoration:none;
+  }
+  .map-placeholder a:hover { text-decoration:underline; }
+
+  /* ═══════════════════ FOOTER ═══════════════════ */
+  footer {
+    background:rgba(0,0,0,.6); backdrop-filter:blur(20px);
+    border-top:1px solid var(--border);
+    padding:60px 40px 40px;
+  }
+
+  .footer-inner {
+    max-width:1180px; margin:0 auto;
+    display:grid; grid-template-columns:2fr 1fr 1fr; gap:48px;
+    margin-bottom:48px;
+  }
+
+  .footer-brand .logo-circle { width:52px; height:52px; margin-bottom:16px; }
+  .footer-brand p { color:var(--muted); font-size:.9rem; line-height:1.7; margin-top:12px; max-width:320px; }
+
+  .footer-col h4 {
+    font-size:.8rem; font-family:'Space Mono',monospace;
+    letter-spacing:.15em; text-transform:uppercase;
+    color:var(--cyan); margin-bottom:16px;
+  }
+
+  .footer-col ul { list-style:none; }
+  .footer-col ul li { margin-bottom:10px; }
+  .footer-col ul li a {
+    color:var(--muted); text-decoration:none; font-size:.9rem;
+    transition:color .2s;
+  }
+  .footer-col ul li a:hover { color:#fff; }
+
+  .social-row { display:flex; gap:12px; margin-top:20px; }
+
+  .social-btn {
+    width:40px; height:40px; border-radius:10px;
+    background:rgba(0,229,255,.08); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    color:var(--cyan); text-decoration:none; font-size:1.1rem;
+    transition: background .2s, box-shadow .2s, transform .15s;
+  }
+  .social-btn:hover {
+    background:rgba(0,229,255,.18);
+    box-shadow:0 0 20px rgba(0,229,255,.3);
+    transform:translateY(-2px);
+  }
+
+  .footer-bottom {
+    max-width:1180px; margin:0 auto;
+    display:flex; justify-content:space-between; align-items:center;
+    padding-top:28px; border-top:1px solid var(--border);
+    font-size:.78rem; color:var(--muted);
+    flex-wrap:wrap; gap:12px;
+  }
+
+  /* ═══════════════════ WHATSAPP FAB ═══════════════════ */
+  .whatsapp-fab {
+    position:fixed; bottom:32px; right:32px; z-index:999;
+    width:58px; height:58px; border-radius:50%;
+    background:#25D366;
+    display:flex; align-items:center; justify-content:center;
+    box-shadow:0 4px 24px rgba(37,211,102,.5);
+    text-decoration:none; color:#fff; font-size:1.6rem;
+    animation: waPulse 2.5s ease-in-out infinite;
+    transition:transform .15s;
+  }
+  .whatsapp-fab:hover { transform:scale(1.12); animation:none; }
+  @keyframes waPulse {
+    0%,100% { box-shadow:0 4px 24px rgba(37,211,102,.5); }
+    50%      { box-shadow:0 4px 40px rgba(37,211,102,.8), 0 0 0 10px rgba(37,211,102,.1); }
+  }
+
+  /* ═══════════════════ RESPONSIVE ═══════════════════ */
+  @media (max-width:900px) {
+    header { padding:12px 20px; }
+    nav { display:none; }
+    .hamburger { display:flex; }
+    .mobile-nav { position:fixed; top:80px; left:0; right:0; z-index:99; }
+
+    .spotlight-grid { grid-template-columns:1fr; }
+    .spotlight-cell:nth-child(odd) { border-right:none; }
+    .spotlight-cell:nth-child(1),
+    .spotlight-cell:nth-child(2) { border-bottom:1px solid var(--border); }
+
+    .contact-grid { grid-template-columns:1fr; }
+    .footer-inner { grid-template-columns:1fr; gap:32px; }
+    .footer-bottom { flex-direction:column; text-align:center; }
+  }
+
+  @media (max-width:600px) {
+    .section-inner { padding:0 20px; }
+    .hero { padding:100px 20px 60px; }
+    .whatsapp-fab { bottom:20px; right:20px; }
+    footer { padding:40px 20px 30px; }
+    .services-grid { grid-template-columns:1fr; }
+    .spotlight-cell { padding:32px 24px; }
+  }
+
+  /* ─── Scroll reveal base state ─── */
+  .reveal { opacity:0; transform:translateY(40px); }
+
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-dot"></div>
+<canvas id="bg-canvas"></canvas>
+
+<!-- ═══ HEADER ═══ -->
+<header id="header">
+  <div class="logo-wrap">
+    <img src="LOGO.png" alt="Khewa Logo" class="logo-circle">
+    <div>
+      <div class="brand-name">Atif Mian Zubair</div>
+      <div class="brand-sub">Solar &amp; Electronics · Khewa</div>
+    </div>
+  </div>
+  <nav>
+    <a href="#services">Services</a>
+    <a href="#spotlight">About</a>
+    <a href="#contact">Contact</a>
+    <a href="https://wa.me/923644880015?text=Hello%20Peace%20Automation%2C%20I%27m%20interested%20in%20your%20luxury%20services." class="nav-cta" target="_blank">WhatsApp</a>
+  </nav>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</header>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="#services" onclick="toggleMenu()">Services</a>
+  <a href="#spotlight" onclick="toggleMenu()">About</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+  <a href="https://wa.me/923644880015?text=Hello%20Peace%20Automation%2C%20I%27m%20interested%20in%20your%20luxury%20services." target="_blank">WhatsApp Us</a>
+</div>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero" id="home">
+  <div class="hero-eyebrow" id="eyebrow">⚡ Solar · Automation · VFD · Electrical</div>
+  <img src="LOGO.png" alt="Khewa Logo" class="hero-logo-big" id="heroLogo">
+  <h1 class="hero-title" id="heroTitle">Atif Mian Zubair<br>Solar &amp; Electronics</h1>
+  <p class="hero-subtitle" id="heroSub">New &amp; Repairing Center · INVT VFD 7/11 &amp; 15/18/22 kW<br>Solar Panels · Inverters · Full Electrical Services at Very Reasonable Cost</p>
+  <a href="#contact" class="init-btn" id="initBtn">
+    ⚡ Initialize
+  </a>
+  <div class="badge-row" id="badges">
+    <span class="badge hot">Solar Panels 585W</span>
+    <span class="badge">VFD Inverters</span>
+    <span class="badge hot">Dyness Battery</span>
+    <span class="badge">AC/DC</span>
+    <span class="badge hot">Jinko · Canadian</span>
+    <span class="badge">Home Appliances</span>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══ SERVICES ═══ -->
+<section id="services">
+  <div class="section-inner">
+    <p class="section-label reveal">Digital Arsenal</p>
+    <h2 class="section-heading reveal">Our Premium<br>Service Stack</h2>
+    <p class="section-desc reveal">From solar installation to advanced VFD drives — we deliver precision engineering and reliable electrical solutions across Punjab.</p>
+
+    <div class="services-grid">
+
+      <div class="service-card reveal">
+        <span class="card-icon">☀️</span>
+        <div class="card-title">Solar Panel Supply &amp; Installation</div>
+        <div class="card-desc">Premium solar panels from Jinko, Canadian, and other leading brands. Available from 180W to 710W. Residential, commercial &amp; agricultural solutions.</div>
+        <span class="card-tag">180W – 710W</span>
+      </div>
+
+      <div class="service-card reveal">
+        <span class="card-icon">⚡</span>
+        <div class="card-title">INVT VFD Inverters</div>
+        <div class="card-desc">New &amp; repairing services for INVT Variable Frequency Drives — 7kW, 11kW, 15kW, 18kW, and 22kW units. Expert configuration and fault diagnosis.</div>
+        <span class="card-tag">7 / 11 / 15 / 18 / 22 kW</span>
+      </div>
+
+      <div class="service-card reveal">
+        <span class="card-icon">🔋</span>
+        <div class="card-title">Desi Supply Home &amp; Inverters</div>
+        <div class="card-desc">Complete Desi Supply home solutions from 1kW to 10kW. Dyness Battery systems, UPS controllers, and storage solutions for uninterrupted power.</div>
+        <span class="card-tag">1 kW – 10 kW</span>
+      </div>
+
+      <div class="service-card reveal">
+        <span class="card-icon">🌬️</span>
+        <div class="card-title">Fan &amp; Appliance Repairs</div>
+        <div class="card-desc">AC/DC fans, pedestal fans, washing machines, juicers, irons, and all home appliances. Fast turnaround, genuine parts, at very reasonable cost.</div>
+        <span class="card-tag">All Brands</span>
+      </div>
+
+      <div class="service-card reveal">
+        <span class="card-icon">🔌</span>
+        <div class="card-title">Electrical Wiring &amp; Fitting</div>
+        <div class="card-desc">Full electrical wiring for homes, shops, and farms. Peter electrical, wiring, switchgear installation, and complete connectivity solutions.</div>
+        <span class="card-tag">Wiring · Fitting</span>
+      </div>
+
+      <div class="service-card reveal">
+        <span class="card-icon">📦</span>
+        <div class="card-title">Electronics Supply Center</div>
+        <div class="card-desc">All types of solar panels, inverters, UPS, batteries, and electrical accessories available. Genuine products at market-competitive pricing.</div>
+        <span class="card-tag">Full Stock Available</span>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══ SPOTLIGHT ═══ -->
+<section id="spotlight">
+  <div class="section-inner">
+    <p class="section-label reveal">Luxury Spotlight</p>
+    <h2 class="section-heading reveal">Why Clients Choose<br>Atif Mian Zubair</h2>
+    <p class="section-desc reveal">Trusted across Punjab for precision, reliability, and expert-level service in solar and automation since day one.</p>
+
+    <div class="spotlight-grid reveal">
+      <div class="spotlight-cell">
+        <div class="stat-number">585W</div>
+        <div class="stat-label">Maximum solar panel wattage available — Jinko, Canadian &amp; more leading brands in stock.</div>
+      </div>
+      <div class="spotlight-cell">
+        <div class="stat-number">22kW</div>
+        <div class="stat-label">Largest INVT VFD drive we supply and service. Full range from 7kW up.</div>
+      </div>
+      <div class="spotlight-cell">
+        <div class="stat-number">99+</div>
+        <div class="stat-label">Facebook followers &amp; growing — a community that trusts Khewa Solar across Punjab.</div>
+      </div>
+      <div class="spotlight-cell">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Commitment to reasonable pricing, expert repairs, and genuine parts on every job.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══ CONTACT ═══ -->
+<section id="contact">
+  <div class="section-inner">
+    <p class="section-label reveal">Get In Touch</p>
+    <h2 class="section-heading reveal">Connect With<br>Khewa Solar</h2>
+    <p class="section-desc reveal">Reach us via phone, WhatsApp, or email. Based in Khewa, Jhang — serving clients across Punjab.</p>
+
+    <div class="contact-grid">
+      <div class="contact-card reveal">
+        <h3>Contact Details</h3>
+
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div class="contact-info">
+            <strong>Phone</strong>
+            <a href="tel:+923644880015">0364 4880015</a>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div class="contact-info">
+            <strong>WhatsApp</strong>
+            <a href="https://wa.me/923644880015?text=Hello%20Khewa%20Solar%2C%20I%27m%20interested%20in%20your%20services." target="_blank">+92 364 4880015</a>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">📧</div>
+          <div class="contact-info">
+            <strong>Email</strong>
+            <a href="mailto:aatifmurtaza@outlook.com">aatifmurtaza@outlook.com</a>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div class="contact-info">
+            <strong>Address</strong>
+            <span>Jhang-Chiniot Rd, Ada Kheiwa<br>Jhang, Punjab, Pakistan 35200</span>
+          </div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-icon">🎵</div>
+          <div class="contact-info">
+            <strong>TikTok</strong>
+            <a href="https://tiktok.com/@kheiwa1" target="_blank">@kheiwa1</a>
+          </div>
+        </div>
+
+        <div class="social-row">
+          <!-- Facebook -->
+          <a class="social-btn" href="https://facebook.com" target="_blank" title="Facebook">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <!-- Instagram -->
+          <a class="social-btn" href="https://instagram.com" target="_blank" title="Instagram">
+            <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <!-- LinkedIn -->
+          <a class="social-btn" href="https://linkedin.com" target="_blank" title="LinkedIn">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <!-- TikTok -->
+          <a class="social-btn" href="https://tiktok.com/@kheiwa1" target="_blank" title="TikTok">
+            <svg width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.75a8.28 8.28 0 0 0 4.84 1.54V6.84a4.84 4.84 0 0 1-1.07-.15z"/></svg>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-card reveal">
+        <h3>Our Location</h3>
+        <div class="map-placeholder">
+          <span>📍</span>
+          <p>Ada Kheiwa, Jhang-Chiniot Road<br>Jhang, Punjab, Pakistan 35200</p>
+          <a href="https://goo.gl/maps/search/?api=1&query=Ada+Kheiwa+Jhang+Punjab+Pakistan" target="_blank">Open in Google Maps →</a>
+        </div>
+
+        <div style="margin-top:24px; padding:20px; background:rgba(0,229,255,.05); border:1px solid var(--border); border-radius:12px;">
+          <p style="font-size:.82rem; color:var(--muted); line-height:1.7;">
+            <strong style="color:#fff; display:block; margin-bottom:8px;">Service Coverage</strong>
+            Khewa · Jhang · Chiniot · Faisalabad<br>
+            Punjab-wide project installations available.<br>
+            <br>
+            <strong style="color:var(--gold);">Specialties:</strong><br>
+            Desi Supply Home 1kW–10kW · VFD 5.5kW–18kW · Electrical Wiring · Solar Panels 180W–710W · Electronic Appliances
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="glow-line"></div>
+
+<!-- ═══ FOOTER ═══ -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="LOGO.png" alt="Logo" class="logo-circle">
+      <div class="brand-name" style="font-size:1.1rem">Atif Mian Zubair Solar &amp; Electronics</div>
+      <p>INVT VFD specialist, solar panel supplier, and complete electrical service center. Serving clients across Punjab at very reasonable cost.</p>
+      <div class="social-row" style="margin-top:16px">
+        <a class="social-btn" href="https://facebook.com" target="_blank">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+        </a>
+        <a class="social-btn" href="https://tiktok.com/@kheiwa1" target="_blank">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.34 6.34 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.33-6.34V8.75a8.28 8.28 0 0 0 4.84 1.54V6.84a4.84 4.84 0 0 1-1.07-.15z"/></svg>
+        </a>
+        <a class="social-btn" href="https://wa.me/923644880015" target="_blank">
+          <svg width="16" height="16" fill="currentColor" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Services</h4>
+      <ul>
+        <li><a href="#services">Solar Panels</a></li>
+        <li><a href="#services">VFD Inverters</a></li>
+        <li><a href="#services">Desi Supply Home</a></li>
+        <li><a href="#services">Electrical Wiring</a></li>
+        <li><a href="#services">Appliance Repairs</a></li>
+        <li><a href="#services">UPS &amp; Batteries</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="tel:+923644880015">0364 4880015</a></li>
+        <li><a href="mailto:aatifmurtaza@outlook.com">aatifmurtaza@outlook.com</a></li>
+        <li><a href="#">Ada Kheiwa, Jhang</a></li>
+        <li><a href="#">Punjab 35200, Pakistan</a></li>
+        <li><a href="https://tiktok.com/@kheiwa1" target="_blank">TikTok: @kheiwa1</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span>© 2025 Atif Mian Zubair Solar &amp; Electronics. All rights reserved.</span>
+    <span style="color:var(--cyan)">Ada Kheiwa · Jhang · Punjab · Pakistan</span>
+  </div>
+</footer>
+
+<!-- ═══ WHATSAPP FAB ═══ -->
+<a class="whatsapp-fab"
+   href="https://wa.me/923644880015?text=Hello%20Peace%20Automation%2C%20I%27m%20interested%20in%20your%20luxury%20services."
+   target="_blank" title="Chat on WhatsApp">
+  <svg width="28" height="28" fill="white" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+</a>
+
+<!-- ═══ SCRIPTS ═══ -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+// ─── Cursor ───
+const cursor = document.getElementById('cursor');
+const dot    = document.getElementById('cursor-dot');
+document.addEventListener('mousemove', e => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top  = e.clientY + 'px';
+  dot.style.left    = e.clientX + 'px';
+  dot.style.top     = e.clientY + 'px';
+});
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => cursor.style.transform = 'translate(-50%,-50%) scale(2)');
+  el.addEventListener('mouseleave', () => cursor.style.transform = 'translate(-50%,-50%) scale(1)');
+});
+
+// ─── Background canvas particles ───
+const canvas = document.getElementById('bg-canvas');
+const ctx    = canvas.getContext('2d');
+let W, H, particles = [];
+
+function resize() {
+  W = canvas.width  = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const COLORS = ['rgba(0,229,255,', 'rgba(255,179,0,', 'rgba(255,255,255,'];
+for (let i = 0; i < 90; i++) {
+  particles.push({
+    x: Math.random()*2000, y: Math.random()*1200,
+    r: Math.random()*1.4 + .3,
+    vx: (Math.random()-.5)*.15,
+    vy: (Math.random()-.5)*.15,
+    c: COLORS[Math.floor(Math.random()*COLORS.length)],
+    a: Math.random()*.6 + .1
+  });
+}
+
+// Radial bg gradient blobs
+function drawBlobs() {
+  let g = ctx.createRadialGradient(W*.2, H*.3, 0, W*.2, H*.3, W*.55);
+  g.addColorStop(0,'rgba(0,229,255,0.07)'); g.addColorStop(1,'transparent');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+
+  g = ctx.createRadialGradient(W*.8, H*.7, 0, W*.8, H*.7, W*.5);
+  g.addColorStop(0,'rgba(255,179,0,0.05)'); g.addColorStop(1,'transparent');
+  ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+}
+
+function animate() {
+  ctx.clearRect(0,0,W,H);
+  drawBlobs();
+  particles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+    if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+    ctx.beginPath();
+    ctx.arc(p.x % W, p.y % H, p.r, 0, Math.PI*2);
+    ctx.fillStyle = p.c + p.a + ')';
+    ctx.fill();
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// ─── GSAP Animations ───
+gsap.registerPlugin(ScrollTrigger);
+
+// Hero entrance
+const tl = gsap.timeline({ delay: .2 });
+tl.to('#heroLogo',  { opacity:1, scale:1,   duration:.9, ease:'back.out(1.4)' })
+  .to('#eyebrow',   { opacity:1, y:0, duration:.5, ease:'power2.out' }, '-=.3')
+  .to('#heroTitle', { opacity:1, y:0, duration:.6, ease:'power2.out' }, '-=.2')
+  .to('#heroSub',   { opacity:1, y:0, duration:.5, ease:'power2.out' }, '-=.2')
+  .to('#initBtn',   { opacity:1, y:0, duration:.5, ease:'power2.out' }, '-=.15')
+  .to('#badges',    { opacity:1, y:0, duration:.5, ease:'power2.out' }, '-=.1');
+
+// Scroll reveals
+gsap.utils.toArray('.reveal').forEach((el, i) => {
+  gsap.fromTo(el,
+    { opacity:0, y:40 },
+    { opacity:1, y:0, duration:.7, ease:'power2.out',
+      scrollTrigger: { trigger:el, start:'top 88%', toggleActions:'play none none none' },
+      delay: (i % 3) * .08
+    }
+  );
+});
+
+// ─── Mobile nav toggle ───
+function toggleMenu() {
+  document.getElementById('mobileNav').classList.toggle('open');
+}
+
+// ─── Header shrink on scroll ───
+window.addEventListener('scroll', () => {
+  const h = document.getElementById('header');
+  if (window.scrollY > 60) {
+    h.style.padding = '8px 40px';
+  } else {
+    h.style.padding = '14px 40px';
+  }
+});
+</script>
+</body>
+</html>
